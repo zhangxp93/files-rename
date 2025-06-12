@@ -53,14 +53,16 @@ python src/files_renames.py
 #### 自己打包可执行文件
 如果您想自己打包程序：
 ```bash
-# 方式1：使用根目录快速打包脚本
-build.bat
-
-# 方式2：进入build目录使用专用脚本
-cd build
+# 方式1：一键打包（推荐）
 一键打包.bat
 
-# 方式3：手动打包
+# 方式2：高级打包（更多选项）
+高级打包.bat
+
+# 方式3：使用配置文件
+pyinstaller 文件重命名工具_template.spec
+
+# 方式4：手动打包
 pip install pyinstaller
 pyinstaller --onefile --windowed --name="文件重命名工具_v2.1" --distpath="dist" "src/files_renames.py"
 ```
@@ -106,28 +108,35 @@ pyinstaller --onefile --windowed --name="文件重命名工具_v2.1" --distpath=
 - 备份失败时会询问用户是否继续
 - 多重确认对话框防止误操作
 
-## 文件结构
+### 文件结构
 
 ```
 files-rename/
 ├── src/                      # 源代码目录
 │   └── files_renames.py     # 主程序文件
-├── build/                    # 构建脚本目录
-│   ├── 一键打包.bat         # 简单打包脚本（推荐）
-│   ├── 高级打包工具.bat     # 高级打包脚本
-│   ├── 打包工具.bat         # 原始打包脚本
-│   ├── 文件重命名工具.spec  # PyInstaller配置文件
-│   └── version_info.txt      # 版本信息文件
+├── build/                    # PyInstaller构建临时目录
+│   └── 文件重命名工具_v2.1_updated/  # 最新构建文件
 ├── docs/                     # 文档目录
-│   └── README_打包说明.md   # 打包说明文档
+│   ├── README_打包说明.md   # 打包说明文档
+│   ├── Git忽略规则说明.md   # Git配置说明
+│   └── 开发说明.md          # 开发指南
 ├── dist/                     # 打包输出目录
-│   └── 文件重命名工具_v2.0.exe  # 可执行文件（打包后生成）
+│   ├── 文件重命名工具_v2.0.exe      # 旧版本
+│   ├── 文件重命名工具_v2.1_final.exe # 之前版本
+│   └── 文件重命名工具_v2.1_updated.exe # 最新版本 ✨
 ├── venv_python/              # 虚拟环境目录
-├── README.md                 # 项目主说明文档
+├── README.md                 # 项目主说明文档（中文）
+├── README_EN.md              # 英文文档
 ├── LICENSE                   # MIT许可证
 ├── .gitignore               # Git忽略文件
 ├── requirements.txt          # 依赖文件
-└── build.bat                 # 快速打包脚本
+├── 一键打包.bat             # 简单打包脚本 ✨
+├── 高级打包.bat             # 高级打包脚本 ✨
+├── build.bat                 # 快速打包脚本
+├── 文件重命名工具_template.spec # PyInstaller配置模板 ✨
+├── 文件重命名工具_v2.1_final.spec # 现有配置文件
+├── version_info.txt          # 版本信息文件 ✨
+└── 项目概览.md              # 项目概览
 ```
 
 ## 开发信息

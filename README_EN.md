@@ -46,14 +46,16 @@ python src/files_renames.py
 ### Method 3: Build Executable Yourself
 If you want to build the program yourself:
 ```bash
-# Method 1: Use root directory quick build script
-build.bat
-
-# Method 2: Enter build directory and use dedicated script
-cd build
+# Method 1: One-click build (Recommended)
 一键打包.bat
 
-# Method 3: Manual build
+# Method 2: Advanced build (More options)
+高级打包.bat
+
+# Method 3: Use configuration file
+pyinstaller 文件重命名工具_template.spec
+
+# Method 4: Manual build
 pip install pyinstaller
 pyinstaller --onefile --windowed --name="FileRenameTool_v2.1" --distpath="dist" "src/files_renames.py"
 ```
@@ -106,25 +108,29 @@ config_file_25C.json
 files-rename/
 ├── src/                      # Source code directory
 │   └── files_renames.py     # Main program file
-├── build/                    # Build scripts directory
-│   ├── 一键打包.bat         # Simple build script (recommended)
-│   ├── 高级打包工具.bat     # Advanced build script
-│   ├── 打包工具.bat         # Original build script
-│   ├── 文件重命名工具.spec  # PyInstaller config file
-│   └── version_info.txt      # Version info file
+├── build/                    # PyInstaller build temporary directory
+│   └── 文件重命名工具_v2.1_updated/  # Latest build files
 ├── docs/                     # Documentation directory
 │   ├── README_打包说明.md   # Build instructions
-│   ├── Git忽略规则说明.md   # Git ignore rules
+│   ├── Git忽略规则说明.md   # Git configuration guide
 │   └── 开发说明.md          # Development guide
 ├── dist/                     # Build output directory
-│   └── 文件重命名工具_v2.1_updated.exe  # Executable file
+│   ├── 文件重命名工具_v2.0.exe      # Old version
+│   ├── 文件重命名工具_v2.1_final.exe # Previous version
+│   └── 文件重命名工具_v2.1_updated.exe # Latest version ✨
 ├── venv_python/              # Virtual environment directory
-├── README.md                 # Main project documentation (Chinese/English)
+├── README.md                 # Main project documentation (Chinese)
 ├── README_EN.md              # English documentation
 ├── LICENSE                   # MIT License
 ├── .gitignore               # Git ignore file
 ├── requirements.txt          # Dependencies file
-└── build.bat                 # Quick build script
+├── 一键打包.bat             # Simple build script ✨
+├── 高级打包.bat             # Advanced build script ✨
+├── build.bat                 # Quick build script
+├── 文件重命名工具_template.spec # PyInstaller config template ✨
+├── 文件重命名工具_v2.1_final.spec # Existing config file
+├── version_info.txt          # Version info file ✨
+└── 项目概览.md              # Project overview
 ```
 
 ## 🔧 Development Info
