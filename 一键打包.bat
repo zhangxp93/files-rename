@@ -4,7 +4,7 @@ title 文件重命名工具 - 一键打包
 
 echo.
 echo ╔══════════════════════════════════════╗
-echo ║        文件重命名工具 v2.1           ║
+echo ║        文件重命名工具 v2.2           ║
 echo ║           一键打包脚本               ║
 echo ╚══════════════════════════════════════╝
 echo.
@@ -54,11 +54,11 @@ echo.
 REM 开始打包
 echo 🚀 开始打包程序...
 echo    源文件: src/files_renames.py
-echo    目标: 文件重命名工具_v2.1_latest.exe
+echo    目标: 文件重命名工具_v2.2_latest.exe
 echo.
 
 REM 使用PyInstaller打包
-pyinstaller --onefile --windowed --name="文件重命名工具_v2.1_latest" --distpath="dist" --clean "src/files_renames.py"
+pyinstaller --onefile --windowed --name="文件重命名工具_v2.2_latest" --distpath="dist" --clean "src/files_renames.py"
 
 if errorlevel 1 (
     echo.
@@ -70,15 +70,15 @@ if errorlevel 1 (
 )
 
 REM 检查结果
-if exist "dist\文件重命名工具_v2.1_latest.exe" (
+if exist "dist\文件重命名工具_v2.2_latest.exe" (
     echo.
     echo ╔══════════════════════════════════════╗
     echo ║            打包成功！                ║
     echo ╚══════════════════════════════════════╝
     echo.
-    echo 📁 文件位置: dist\文件重命名工具_v2.1_latest.exe
+    echo 📁 文件位置: dist\文件重命名工具_v2.2_latest.exe
     
-    for %%i in ("dist\文件重命名工具_v2.1_latest.exe") do (
+    for %%i in ("dist\文件重命名工具_v2.2_latest.exe") do (
         set /a size_mb=%%~zi/1024/1024
     )
     echo 📊 文件大小: %size_mb% MB
@@ -94,7 +94,7 @@ if exist "dist\文件重命名工具_v2.1_latest.exe" (
     set /p test=
     if /i "%test%"=="Y" (
         echo 🚀 启动程序...
-        start "" "dist\文件重命名工具_v2.1_latest.exe"
+        start "" "dist\文件重命名工具_v2.2_latest.exe"
     )
     
     echo.

@@ -283,14 +283,20 @@ class OptimizedFileRenamer:
             return None
 
     def backup_file(self, file_path, backup_folder):
-        """备份单个文件"""
+        """备份单个文件（保持目录结构）"""
         try:
-            filename = os.path.basename(file_path)
-            backup_path = os.path.join(backup_folder, filename)
+            # 保持目录结构
+            relative_path = os.path.relpath(file_path, self.folder_var.get())
+            backup_path = os.path.join(backup_folder, relative_path)
+            backup_dir = os.path.dirname(backup_path)
+            
+            # 创建备份文件的目录结构
+            os.makedirs(backup_dir, exist_ok=True)
+            
             shutil.copy2(file_path, backup_path)
             return True
         except Exception as e:
-            self.add_result(f"❌ 备份文件失败 {filename}: {str(e)}\n")
+            self.add_result(f"❌ 备份文件失败 {file_path}: {str(e)}\n")
             return False
 
     def validate_inputs(self):
@@ -310,7 +316,7 @@ class OptimizedFileRenamer:
         return True
         
     def preview_changes(self):
-        """预览更改"""
+        """预览更改（支持递归）"""
         if not self.validate_inputs():
             return
             
@@ -322,23 +328,46 @@ class OptimizedFileRenamer:
         self.add_result("🔍 预览更改\n")
         self.add_result("=" * 60 + "\n")
         
-        found_files = []
+        found_items = []
         
         try:
-            for filename in os.listdir(folder_path):
-                if os.path.isfile(os.path.join(folder_path, filename)) and find_text in filename:
-                    new_filename = filename.replace(find_text, replace_text)
-                    found_files.append((filename, new_filename))
-                    self.add_result(f"📄 原文件名: {filename}\n")
-                    self.add_result(f"📝 新文件名: {new_filename}\n")
-                    self.add_result("-" * 40 + "\n")
+            # 递归遍历所有文件和文件夹
+            for root, dirs, files in os.walk(folder_path):
+                # 处理文件夹
+                for dirname in dirs:
+                    if find_text in dirname:
+                        old_dirpath = os.path.join(root, dirname)
+                        new_dirname = dirname.replace(find_text, replace_text)
+                        new_dirpath = os.path.join(root, new_dirname)
+                        found_items.append(("folder", old_dirpath, new_dirpath))
+                        
+                # 处理文件
+                for filename in files:
+                    if find_text in filename:
+                        old_filepath = os.path.join(root, filename)
+                        new_filename = filename.replace(find_text, replace_text)
+                        new_filepath = os.path.join(root, new_filename)
+                        found_items.append(("file", old_filepath, new_filepath))
+            
+            # 显示找到的项目
+            for item_type, old_path, new_path in found_items:
+                rel_old_path = os.path.relpath(old_path, folder_path)
+                rel_new_path = os.path.relpath(new_path, folder_path)
+                
+                if item_type == "folder":
+                    self.add_result(f"📁 原文件夹: {rel_old_path}\n")
+                    self.add_result(f"   新文件夹: {rel_new_path}\n")
+                else:
+                    self.add_result(f"📄 原文件名: {rel_old_path}\n")
+                    self.add_result(f"   新文件名: {rel_new_path}\n")
+                self.add_result("-" * 40 + "\n")
                     
-            if found_files:
-                self.add_result(f"\n📊 总共找到 {len(found_files)} 个文件需要重命名。\n\n")
-                self.status_var.set(f"找到 {len(found_files)} 个文件可以重命名")
+            if found_items:
+                self.add_result(f"\n📊 总共找到 {len(found_items)} 个项目需要重命名。\n\n")
+                self.status_var.set(f"找到 {len(found_items)} 个项目可以重命名")
             else:
-                self.add_result("❌ 没有找到包含指定文本的文件。\n\n")
-                self.status_var.set("没有找到匹配的文件")
+                self.add_result("❌ 没有找到包含指定文本的文件或文件夹。\n\n")
+                self.status_var.set("没有找到匹配的项目")
                 
         except Exception as e:
             messagebox.showerror("读取错误", f"读取文件夹时出错:\n{str(e)}")
@@ -396,24 +425,41 @@ class OptimizedFileRenamer:
                 else:
                     self.message_queue.put(('add_result', "❌ 备份文件夹创建失败，继续执行重命名（不备份）\n"))
 
-            # 获取所有需要处理的文件
-            files_to_process = []
-            for filename in os.listdir(folder_path):
-                if not self.is_processing:  # 检查是否被取消
-                    break
-                file_path = os.path.join(folder_path, filename)
-                if os.path.isfile(file_path) and find_text in filename:
-                    new_filename = filename.replace(find_text, replace_text)
-                    files_to_process.append((filename, new_filename))
+            # 获取所有需要处理的文件和文件夹
+            items_to_process = []
+            
+            # 先收集所有需要重命名的项目
+            for root, dirs, files in os.walk(folder_path):
+                # 处理文件夹
+                for dirname in dirs:
+                    if find_text in dirname:
+                        old_dirpath = os.path.join(root, dirname)
+                        new_dirname = dirname.replace(find_text, replace_text)
+                        new_dirpath = os.path.join(root, new_dirname)
+                        # 存储相对路径用于显示
+                        rel_old_path = os.path.relpath(old_dirpath, folder_path)
+                        rel_new_path = os.path.relpath(new_dirpath, folder_path)
+                        items_to_process.append(("folder", old_dirpath, new_dirpath, rel_old_path, rel_new_path))
+                        
+                # 处理文件
+                for filename in files:
+                    if find_text in filename:
+                        old_filepath = os.path.join(root, filename)
+                        new_filename = filename.replace(find_text, replace_text)
+                        new_filepath = os.path.join(root, new_filename)
+                        # 存储相对路径用于显示
+                        rel_old_path = os.path.relpath(old_filepath, folder_path)
+                        rel_new_path = os.path.relpath(new_filepath, folder_path)
+                        items_to_process.append(("file", old_filepath, new_filepath, rel_old_path, rel_new_path))
 
             if not self.is_processing:
                 self.message_queue.put(('add_result', "\n⚠️ 操作已取消\n"))
                 self.message_queue.put(('enable_buttons', None))
                 return
 
-            total_files = len(files_to_process)
-            if total_files == 0:
-                self.message_queue.put(('add_result', "❌ 没有找到需要重命名的文件\n"))
+            total_items = len(items_to_process)
+            if total_items == 0:
+                self.message_queue.put(('add_result', "❌ 没有找到需要重命名的文件或文件夹\n"))
                 self.message_queue.put(('enable_buttons', None))
                 return
 
@@ -421,37 +467,44 @@ class OptimizedFileRenamer:
             error_count = 0
             backup_count = 0
 
-            for i, (filename, new_filename) in enumerate(files_to_process):
+            # 为了正确重命名，我们需要从最深层的项目开始处理
+            # 按路径深度排序，深层的优先处理
+            items_to_process.sort(key=lambda x: x[3].count(os.sep), reverse=True)
+            
+            for i, (item_type, old_path, new_path, rel_old_path, rel_new_path) in enumerate(items_to_process):
                 if not self.is_processing:  # 检查是否被取消
                     break
 
                 # 更新进度
-                progress = f"正在处理: {i+1}/{total_files} - {filename}"
+                progress = f"正在处理: {i+1}/{total_items} - {rel_old_path}"
                 self.message_queue.put(('set_progress', progress))
 
-                old_file = os.path.join(folder_path, filename)
-                new_file = os.path.join(folder_path, new_filename)
-
                 try:
-                    # 检查新文件是否已存在
-                    if os.path.exists(new_file):
-                        self.message_queue.put(('add_result', f"⚠️  跳过: {filename} (目标文件已存在)\n"))
+                    # 检查新路径是否已存在
+                    if os.path.exists(new_path):
+                        if item_type == "folder":
+                            self.message_queue.put(('add_result', f"⚠️  跳过: {rel_old_path} (目标文件夹已存在)\n"))
+                        else:
+                            self.message_queue.put(('add_result', f"⚠️  跳过: {rel_old_path} (目标文件已存在)\n"))
                         error_count += 1
                         continue
 
-                    # 备份原文件（如果启用备份）
-                    if enable_backup and backup_folder:
-                        if self.backup_file(old_file, backup_folder):
+                    # 备份原文件（如果启用备份且是文件）
+                    if enable_backup and backup_folder and item_type == "file":
+                        if self.backup_file(old_path, backup_folder):
                             backup_count += 1
-                            self.message_queue.put(('add_result', f"💾 已备份: {filename}\n"))
+                            self.message_queue.put(('add_result', f"💾 已备份: {rel_old_path}\n"))
 
                     # 执行重命名
-                    os.rename(old_file, new_file)
-                    self.message_queue.put(('add_result', f"✅ 重命名成功: {filename}\n    -> {new_filename}\n"))
+                    os.rename(old_path, new_path)
+                    if item_type == "folder":
+                        self.message_queue.put(('add_result', f"✅ 重命名文件夹成功: {rel_old_path}\n    -> {rel_new_path}\n"))
+                    else:
+                        self.message_queue.put(('add_result', f"✅ 重命名文件成功: {rel_old_path}\n    -> {rel_new_path}\n"))
                     success_count += 1
 
                 except Exception as e:
-                    self.message_queue.put(('add_result', f"❌ 重命名失败: {filename}\n    错误: {str(e)}\n"))
+                    self.message_queue.put(('add_result', f"❌ 重命名失败: {rel_old_path}\n    错误: {str(e)}\n"))
                     error_count += 1
 
             # 操作完成
@@ -484,8 +537,8 @@ class OptimizedFileRenamer:
         else:
             self.add_result_direct("=" * 60 + "\n")
             self.add_result_direct("🎉 重命名操作完成！\n")
-            self.add_result_direct(f"✅ 重命名成功: {success_count} 个文件\n")
-            self.add_result_direct(f"❌ 重命名失败: {error_count} 个文件\n")
+            self.add_result_direct(f"✅ 重命名成功: {success_count} 个项目\n")
+            self.add_result_direct(f"❌ 重命名失败: {error_count} 个项目\n")
             if enable_backup:
                 self.add_result_direct(f"💾 文件备份: {backup_count} 个文件\n")
                 if backup_folder and backup_count > 0:
@@ -498,7 +551,7 @@ class OptimizedFileRenamer:
             self.status_var.set(status_msg)
 
             if success_count > 0:
-                result_msg = f"文件重命名完成！\n\n✅ 重命名成功: {success_count} 个文件\n❌ 重命名失败: {error_count} 个文件"
+                result_msg = f"文件重命名完成！\n\n✅ 重命名成功: {success_count} 个项目\n❌ 重命名失败: {error_count} 个项目"
                 if enable_backup and backup_count > 0:
                     result_msg += f"\n💾 文件备份: {backup_count} 个文件"
                 messagebox.showinfo("操作完成", result_msg)
